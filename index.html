@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><link rel="manifest" href="./manifest.webmanifest"><title>Devine Predictor Pro</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--line:#2a3a53;--muted:#91a2ba;--text:#f4f7fb;--blue:#347ee8;--red:#df4652;--green:#20a66a;--gold:#e6b84d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#0a1220,#111d30);color:var(--text);font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.app{max-width:720px;margin:auto;padding:10px 11px 14px;display:flex;flex-direction:column;gap:8px}
+header{display:flex;align-items:center;justify-content:space-between;padding:3px 2px}
+.brand{font-weight:900;letter-spacing:.7px;font-size:17px}.sub{font-size:10px;color:var(--muted);margin-top:1px}.live{font-size:10px;color:#6ce0a8;border:1px solid #24674d;border-radius:30px;padding:5px 8px}
+.panel{background:rgba(19,30,48,.96);border:1px solid var(--line);border-radius:13px;padding:10px}
+.outcome{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.pick{border:0;border-radius:10px;padding:11px 4px;color:white;font-weight:900;font-size:19px;box-shadow:inset 0 -3px #0003;cursor:pointer}
+.pick small{display:block;font-size:10px;font-weight:600;opacity:.9}.p{background:var(--blue)}.b{background:var(--red)}.t{background:var(--green)}
+.pred{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.eyebrow{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1px}.signal{font-size:clamp(22px,6vw,32px);font-weight:950;line-height:1.12;margin:4px 0}.signal.wait{color:var(--gold)}.signal.bet{color:#69e3a6}.signal.mixed{color:#f2c76b}
+.target{font-size:12px;color:var(--muted)}.confidence{width:76px;height:76px;border-radius:50%;border:5px solid #30415b;display:grid;place-items:center;text-align:center;font-weight:900;font-size:18px}.confidence small{display:block;font-size:9px;color:var(--muted);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+.stat{background:var(--panel2);border-radius:8px;padding:7px 5px;text-align:center;min-width:0}.stat b{font-size:18px;display:block}.stat span{font-size:9px;color:var(--muted)}
+.stat.win b{color:#6ce0a8}.stat.loss b{color:#ff7b84}
+.rowtitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}.rowtitle strong{font-size:12px}.rowtitle span{font-size:10px;color:var(--muted)}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.rule{border:1px solid var(--line);border-radius:8px;padding:6px 5px;min-width:0;background:#101a2a}
+.rule b{font-size:10px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rule span{font-size:9px;color:var(--muted);display:block;margin-top:3px}.rule.hit{border-color:#2b9b6b;background:#123127}.rule.hit span{color:#78e0ad}
+.road{display:flex;gap:4px;overflow:hidden;flex-wrap:wrap;min-height:24px}.dot{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:8px;font-weight:800;color:white}.dot.P{background:var(--blue)}.dot.B{background:var(--red)}.dot.T{background:var(--green)}
+.actions{display:flex;justify-content:space-between;gap:7px}.secondary{background:#24344d;border:1px solid #3a4e6b;color:#eaf1fa;border-radius:8px;padding:8px 11px;font-weight:700;font-size:11px}.note{font-size:9px;color:var(--muted);line-height:1.35}.history{font-size:10px;color:var(--muted)}
+@media(max-width:390px){.app{padding:7px;gap:6px}.panel{padding:8px}.rules{grid-template-columns:repeat(4,1fr);gap:4px}.rule{padding:5px 3px}.rule b{font-size:9px}.stats{gap:4px}.stat{padding:6px 2px}.stat b{font-size:16px}.pick{padding:9px 3px}}
+</style></head>
+<body><main class="app">
+<header><div><div class="brand">DEVINE PREDICTOR PRO</div><div class="sub">7-PATTERN BACCARAT ANALYSER · OFFLINE</div></div><div class="live">● READY</div></header>
+<section class="panel">
+ <div class="rowtitle"><strong>ENTER LAST HAND RESULT</strong><span id="count">HAND #0</span></div>
+ <div class="outcome">
+  <button class="pick p" onclick="add('P')">P<small>PLAYER</small></button>
+  <button class="pick t" onclick="add('T')">T<small>TIE</small></button>
+  <button class="pick b" onclick="add('B')">B<small>BANKER</small></button>
+ </div>
+</section>
+<section class="panel">
+ <div class="pred"><div><div class="eyebrow">MAIN PREDICTION</div><div id="signal" class="signal wait">WAIT</div><div id="target" class="target">Enter results to begin analysis</div></div><div class="confidence" id="confidence">--<small>STRENGTH</small></div></div>
+ <div class="stats">
+  <div class="stat win"><b id="wr">0%</b><span>WIN RATE</span></div>
+  <div class="stat loss"><b id="lr">0%</b><span>LOSS RATE</span></div>
+  <div class="stat"><b id="wins">0</b><span>WINS</span></div>
+  <div class="stat"><b id="losses">0</b><span>LOSSES</span></div>
+ </div>
+</section>
+<section class="panel">
+ <div class="rowtitle"><strong>7 STRATEGY DETECTORS</strong><span id="votes">0 active</span></div>
+ <div class="rules" id="rules"></div>
+</section>
+<section class="panel">
+ <div class="rowtitle"><strong>ROADMAP / RECENT RESULTS</strong><span id="total">0 hands</span></div>
+ <div class="road" id="road"><span class="history">Your entered outcomes appear here</span></div>
+</section>
+<div class="actions"><button class="secondary" onclick="undo()">↶ UNDO</button><button class="secondary" onclick="resetAll()">CLEAR SESSION</button><button class="secondary" onclick="exportData()">EXPORT</button></div>
+<div class="note">Important: Baccarat outcomes are random. These pattern detectors are experimental visual heuristics based on the supplied chart, not a proven winning system. The 75–87% figures shown in the source image are unverified claims and are not used as guaranteed app win rates. WIN/LOSS percentages above are calculated only from this app's recorded, settled predictions.</div>
+</main>
+<script>
+const names=['Historical Tie','After Symbols','Box Symbols','Historic Anything','Anti-Triangle','Perfect Triangle','One Up Two Down','Last 7 Underdog','Butterfly Golden'];
+let seq=[],settled=[],pending=null;
+function sideSeq(){return seq.filter(x=>x!=='T')}
+function lastRun(a){if(!a.length)return 0;let n=1;for(let i=a.length-1;i>0&&a[i]===a[i-1];i--)n++;return n}
+function detectors(){
+ const s=sideSeq(), n=s.length, last=s[n-1], prev=s[n-2], out=[];
+ // Each detector emits a tentative side only when its simple motif is present.
+ const tieAt=seq.lastIndexOf('T');
+ out.push(tieAt>=0 && seq.length-1-tieAt<=3 && last ? {v:last,why:'Recent tie follow-up'} : null);
+ out.push(n>=4 && s[n-1]===s[n-2] && s[n-3]!==s[n-2] ? {v:s[n-1],why:'After-symbol repeat'} : null);
+ out.push(n>=5 && s.slice(-4).join('')=== 'PBBP' ? {v:'B',why:'Box motif'} : n>=5&&s.slice(-4).join('')==='BPPB'?{v:'P',why:'Box motif'}:null);
+ if(n>=6){let p=s.slice(-12),pc=p.filter(x=>x==='P').length,bc=p.length-pc;if(Math.abs(pc-bc)>=3)out.push({v:pc>bc?'P':'B',why:'Recent historical balance'});else out.push(null)}else out.push(null);
+ out.push(n>=3 && s.slice(-3).join('')==='PBB'?{v:'B',why:'Anti-triangle motif'}:null);
+ out.push(n>=3 && s.slice(-3).join('')==='BPP'?{v:'P',why:'Perfect-triangle motif'}:null);
+ out.push(n>=4 && s[n-1]===s[n-2] && s[n-3]!==s[n-2] && s[n-4]===s[n-3]?{v:last,why:'One-up/two-down motif'}:null);
+ if(n>=7){let tail=s.slice(-7),pc=tail.filter(x=>x==='P').length,bc=7-pc;out.push(Math.abs(pc-bc)>=3?{v:pc>bc?'B':'P',why:'Last-seven underdog'}:null)}else out.push(null);
+ out.push(n>=5 && s[n-1]===s[n-5] && s[n-2]===s[n-4] && s[n-3]!==s[n-2]?{v:s[n-3],why:'Butterfly symmetry'}:null);
+ return out;
+}
+function currentPrediction(){
+ const d=detectors(), votes={P:0,B:0,T:0};d.forEach(x=>{if(x)votes[x.v]++});
+ let sorted=Object.entries(votes).sort((a,b)=>b[1]-a[1]), active=d.filter(Boolean).length, top=sorted[0],second=sorted[1];
+ if(active<2||top[1]<2)return {label:'WAIT',target:'Not enough matching strategy signals',strength:active?Math.round(top[1]/7*100):0,votes:d};
+ if(top[1]===second[1])return {label:'MIXED SIGNAL',target:'Strategies disagree — wait for clarity',strength:Math.round(top[1]/7*100),votes:d};
+ let strength=Math.round(top[1]/7*100);
+ let label=top[1]>=4?'STRONG SIGNAL — BET NOW':'BET NOW';
+ return {label,target:(top[0]==='P'?'PLAYER':top[0]==='B'?'BANKER':'TIE')+' · '+top[1]+' strategy matches',strength,votes:d,pick:top[0]};
+}
+function add(x){
+ if(pending){settled.push({pick:pending.pick,result:x,win:pending.pick===x});pending=null}
+ seq.push(x);render();
+}
+function undo(){if(!seq.length)return;seq.pop();if(settled.length)settled.pop();pending=null;render()}
+function resetAll(){if(!confirm('Clear all session results and statistics?'))return;seq=[];settled=[];pending=null;render()}
+function render(){
+ const pred=currentPrediction();let wins=settled.filter(x=>x.win).length,loss=settled.length-wins,total=settled.length;
+ document.getElementById('signal').textContent=pred.label;document.getElementById('signal').className='signal '+(pred.label==='WAIT'?'wait':pred.label==='MIXED SIGNAL'?'mixed':'bet');
+ document.getElementById('target').textContent=pred.target;document.getElementById('confidence').innerHTML=pred.strength+'%<small>STRENGTH</small>';
+ document.getElementById('wr').textContent=(total?Math.round(wins/total*100):0)+'%';document.getElementById('lr').textContent=(total?Math.round(loss/total*100):0)+'%';
+ document.getElementById('wins').textContent=wins;document.getElementById('losses').textContent=loss;
+ document.getElementById('count').textContent='HAND #'+seq.length;document.getElementById('total').textContent=seq.length+' hands';
+ document.getElementById('votes').textContent=pred.votes.filter(Boolean).length+' active';
+ document.getElementById('rules').innerHTML=names.map((name,i)=>{let v=pred.votes[i];return `<div class="rule ${v?'hit':''}"><b>${name}</b><span>${v?'SIGNAL '+v.v:'NO PATTERN'}</span></div>`}).join('');
+ document.getElementById('road').innerHTML=seq.length?seq.slice(-48).map(v=>`<span class="dot ${v}">${v}</span>`).join(''):'<span class="history">Your entered outcomes appear here</span>';
+ if(pred.pick)pending={pick:pred.pick};else pending=null;
+}
+function exportData(){let csv='Hand,Result\n'+seq.map((x,i)=>(i+1)+','+x).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='devine-baccarat-history.csv';a.click();URL.revokeObjectURL(a.href)}
+render();
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></body></html>
